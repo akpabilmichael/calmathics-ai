@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /checkout
+Disallow: /games/
+Disallow: /ai-tutor/ask
+Disallow: /ai-tutor/transcribe
+Allow: /
+
+Sitemap: https://calmathics.com/sitemap.xml
