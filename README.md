@@ -1,196 +1,283 @@
 # CalMathics AI
 
-CalMathics AI is a Laravel web application that helps Ghanaian Senior High School (SHS) students master the **991ES Plus scientific calculator** for WASSCE Mathematics. It combines an AI tutor ("Sir Akpa"), curriculum-aligned calculator games, a peer-learning space, and a TiME (Technology-Integrated Mathematics Education) assessment and reporting module.
+### AI-Powered, Curriculum-Aligned Scientific Calculator Education
 
-This repository is a sanitised public snapshot of the CalMathics platform prepared for the OpenAI Foundation Fellowship application. Proprietary curriculum files, workbook question banks, private reports, uploaded media, local databases, logs, and credentials are intentionally excluded.
+**Learn Smarter, Not Harder.**
 
-## Purpose
+[Live Website](https://www.calmathics.com/) · [GitHub Repository](https://github.com/akpabilmichael/calmathics-ai)
 
-Many students use scientific calculators for examinations without being taught the correct calculator procedures. CalMathics addresses that gap by:
+---
 
-- Teaching calculator procedures step by step, with clear mathematics underneath.
-- Keeping the AI tutor focused on the 991ES Plus rather than acting as a general-purpose chatbot.
-- Aligning game questions with the Ghanaian mathematics curriculum and WASSCE-style work.
-- Helping schools and programme teams interpret assessment data responsibly.
+## Overview
 
-## Implemented Features
+CalMathics AI is an AI-powered educational platform developed to improve how students learn and use scientific calculators in Mathematics.
 
-### AI Tutor — Sir Akpa
+Developed in Ghana, the platform focuses on helping students understand scientific calculator functions and apply them correctly to mathematical problems within the Ghanaian Mathematics curriculum.
 
-- Text questions up to 2,000 characters.
-- Optional photo of a question (JPG, JPEG, PNG, or WebP, up to 8 MB), sent to the model with the tutor request.
-- Optional voice-note transcription through OpenAI Whisper, which fills the composer with text; transcription is only enabled when `OPENAI_API_KEY` is configured.
-- Keyword retrieval over an approved `knowledge_documents` knowledge base (see [AI Architecture](#ai-architecture)).
-- Responses returned as plain text plus structured segments. Calculator button markers (`[BUTTON:shift]`, etc.) render as calculator key images; LaTeX is rendered with MathJax.
-- Source topics used for the answer are returned to the UI.
-- Auth- and phone-verification-protected routes with per-minute and per-day rate limits.
-- Graceful error responses when the AI provider is not configured or unavailable.
+Rather than serving as a general-purpose Mathematics tutor, CalMathics AI addresses a specific gap in Mathematics education: the limited understanding and effective use of scientific calculators among students.
 
-### AI Game Question Generation
+It combines artificial intelligence, curriculum-specific learning resources and interactive calculator games to make scientific calculator education more practical, accessible and engaging.
 
-- Generates game question batches from the curriculum database via the Anthropic Messages API.
-- Supports Calculator Detective, Chief Examiner, and the key-entry games (Find the Key, Calculator Race, Calculator Keyboard).
-- Uses Anthropic tool use with a JSON schema to request structured questions, then validates and normalises options, correct answers, curriculum content IDs, and button sequences.
-- Randomises answer positions so the correct answer is not tied to a fixed option.
-- Can also be run from the console with `php artisan games:generate-questions`.
+CalMathics AI is part of the wider CalMathics educational technology ecosystem.
 
-### TiME Assessment and Reporting
+## The Problem
 
-- School and training-session management, teacher pre/post questionnaires, anonymous student paper-survey entry, and programme/school reports (PDF and DOCX).
-- `TimeInterpretationService` asks the model to explain verified aggregate statistics only; participant codes and individual responses are not included in the AI prompt.
-- A deterministic fallback generates report wording from calculated figures if the AI service is unavailable.
+Scientific calculators are important tools in Mathematics education, particularly at the senior high school level. However, owning a scientific calculator does not necessarily mean a student knows how to use it effectively.
 
-### Broader Platform
+Many students struggle to identify the appropriate calculator functions, understand their applications and use them correctly when solving curriculum-based mathematical problems.
 
-- Calculator games and challenge links (`/games/*`).
-- Peer Learning module with mentoring, study groups, resources, certificates, moderation, and guardian consent.
-- CalMathics Toolkit checkout and admin order management via Paystack.
-- Phone OTP registration and SMS delivery via Arkesel.
-- Curriculum-aligned admin and dashboard areas.
+This creates a gap between access to scientific calculators and the ability to use them confidently and effectively.
 
-## Technology Stack
+CalMathics addresses this gap through structured calculator education, practical learning resources and technology-supported instruction.
 
-- **Backend:** PHP ^8.2, Laravel 12
-- **Frontend:** Blade, Livewire 3, Volt, Tailwind CSS, Vite 6
-- **Database:** SQLite by default (any Laravel-supported database can be configured)
-- **Testing:** Pest 4 with the Pest Laravel plugin
-- **Documents:** `barryvdh/laravel-dompdf` (PDF) and `phpoffice/phpword` (DOCX)
-- **AI providers:**
-  - Anthropic Messages API for tutor chat, photo questions, game question generation, and TiME report interpretation.
-  - OpenAI Audio Transcriptions API (Whisper) only for optional voice-note transcription.
-- **Integrations:** Paystack (payments), Arkesel (SMS)
+## Key Features
 
-## AI Architecture
+### 1. AI Scientific Calculator Tutor
 
-All Anthropic calls go through `app/Services/Anthropic.php`, a thin Laravel HTTP client wrapper around the Messages API. The model, API key, base URL, token limits, and timeout are configured in `config/services.php` from environment variables.
+An AI-powered learning assistant that helps students understand scientific calculator functions and apply appropriate calculator techniques to mathematical problems.
 
-| Surface | Entry point | AI approach |
-|---|---|---|
-| Tutor chat and photo questions | `AiTutorController@ask` | System prompt (Sir Akpa persona) + retrieved knowledge context + user text/image sent to Anthropic |
-| Voice-note transcription | `AiTutorController@transcribe` | Audio sent to OpenAI `/audio/transcriptions` |
-| Game question generation | `GameQuestionGenerator::generateBatch` | Curriculum content + game-specific prompt; forced Anthropic tool call with JSON schema |
-| TiME report interpretation | `TimeInterpretationService::generate` | Aggregate statistics snapshot + forced Anthropic tool call with JSON schema; deterministic fallback |
+The tutor uses curriculum-specific educational resources to support relevant explanations and practical learning.
 
-### Knowledge Retrieval Method
+### 2. Curriculum-Aligned Calculator Education
 
-The tutor does **not** use embeddings or a vector database. Retrieval is lexical and deterministic:
+Learning support is connected to the Ghanaian Mathematics curriculum, with emphasis on scientific calculator operations and techniques relevant to students' mathematical studies.
 
-1. The student's message is lowercased and tokenised into keywords.
-2. Common stop words and words shorter than three characters are removed; `%` and `_` are stripped from search terms; at most eight keywords are kept.
-3. Active rows in `knowledge_documents` are matched with SQL `LIKE` queries over `title`, `category`, and `content` (up to 20 candidates).
-4. Candidates are ranked by a simple keyword score: title matches count 5×, category matches 3×, and content matches 1×.
-5. The top four documents are included in the system prompt, capped at 1,800 characters per document and 6,000 characters in total.
+### 3. Interactive Calculator Games
 
-The knowledge base content itself is private CalMathics material and is not included in this repository. A fresh installation starts with an empty `knowledge_documents` table; the tutor can still respond from the model's general 991ES Plus knowledge, as instructed by its prompt, and clearly reports when no matching teaching material was found.
+Educational games and challenges designed to help students practise scientific calculator operations, develop proficiency and reinforce calculator-based problem-solving skills.
 
-### Data Handling
+### 4. Image-Based Questions
 
-- Tutor questions and optional images are sent to Anthropic for processing. The controller base64-encodes the image for the API request and does not persist it.
-- Voice notes are sent to OpenAI only when the student uses the microphone and `OPENAI_API_KEY` is set.
-- The tutor endpoint is single-turn: chat history is not stored by the controller. `UsageTracker` logs feature/action metadata, route, user ID, and IP address for authenticated usage.
-- TiME AI interpretation receives aggregate statistics only, never participant codes or individual responses.
-- Provider error responses may be written to Laravel logs during failures; logs are excluded from version control.
+Students can submit images of mathematical questions and receive assistance with relevant scientific calculator methods and techniques.
 
-See [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md) for component-level details.
+### 5. Voice Input
 
-## Installation
+The platform supports voice-note input through speech transcription, giving students another way to submit questions.
+
+## The Wider CalMathics Ecosystem
+
+CalMathics AI operates within a broader educational technology initiative that connects scientific calculator education with practical learning resources and school-based programmes.
+
+### CalMathics Mathematics Toolkit
+
+An integrated educational product combining:
+
+- A scientific calculator.
+- The CalMathics: Calculator Mathematics textbook.
+- A mini storage bag.
+- Access to CalMathics AI and digital learning support.
+
+The toolkit connects physical learning tools with AI-supported calculator education.
+
+### TiME Programme
+
+**Technology-integrated Mathematics Education (TiME)** is an educational initiative focused on improving scientific calculator education and the integration of technology into Mathematics teaching and learning.
+
+The programme works with Mathematics teachers and schools through training, assessment and educational support activities.
+
+### Learning Resources
+
+Digital resources that support curriculum-aligned scientific calculator education and practical learning.
+
+### Peer Learning and Mentorship
+
+A separate component of the CalMathics platform that connects students for peer support and mentorship.
+
+Unlike the AI tutor and calculator games, which focus on scientific calculator use, the peer mentorship component supports broader Mathematics learning through student-to-student collaboration.
+
+## Technical Architecture
+
+CalMathics AI is built with Laravel and integrates large language models with curriculum-specific educational resources.
+
+### Technology Stack
+
+| Component              | Technology                            |
+| ---------------------- | ------------------------------------- |
+| Backend                | Laravel 12                            |
+| Programming Language   | PHP 8.2+                              |
+| Interactive Components | Livewire 3 and Volt                   |
+| Frontend Styling       | Tailwind CSS                          |
+| Asset Bundling         | Vite                                  |
+| Main AI Provider       | Anthropic API                         |
+| Voice Transcription    | OpenAI API                            |
+| Database               | Laravel-supported relational database |
+
+### AI Integration
+
+The application uses the Anthropic Messages API for its main AI-powered functionality.
+
+AI integration supports:
+
+- Scientific calculator tutoring.
+- Generation of calculator-focused game questions.
+- Interpretation of TiME assessment reports.
+
+OpenAI's speech transcription API is also used for optional voice-note transcription.
+
+### Knowledge Retrieval
+
+The tutor uses a curriculum-specific lexical retrieval approach to identify relevant educational content.
+
+The process involves:
+
+1. Processing a student's question into searchable terms.
+2. Searching active knowledge documents stored in the database.
+3. Scoring matching documents using their titles, categories and content.
+4. Selecting the most relevant documents.
+5. Adding the retrieved content to the AI request as supporting context.
+
+The current implementation uses keyword-based database search rather than vector embeddings or a vector database.
+
+This approach provides a lightweight way to connect AI-generated explanations with the platform's educational resources.
+
+## Data Handling and Technical Considerations
+
+The application integrates external AI services to process learning requests.
+
+Some important implementation considerations include:
+
+- API credentials are configured through environment variables.
+- Retrieved educational content is selected from the application's knowledge database.
+- Uploaded question images are sent to the AI service as encoded image data.
+- TiME report interpretation uses aggregated assessment information.
+- The current tutor implementation does not provide persistent conversational chat history.
+
+AI-generated responses may contain errors and should be used as learning support alongside approved educational materials.
+
+## Repository Structure
+
+The repository contains the Laravel application and its supporting resources.
+
+| Directory    | Purpose                                     |
+| ------------ | ------------------------------------------- |
+| `app/`       | Application logic, controllers and services |
+| `bootstrap/` | Laravel application bootstrap files         |
+| `config/`    | Application configuration                   |
+| `database/`  | Migrations, seeders and database resources  |
+| `docs/`      | Technical and development documentation     |
+| `resources/` | Frontend resources and views                |
+| `routes/`    | Application routes                          |
+| `tests/`     | Automated tests                             |
+| `public/`    | Public application assets                   |
+
+## Local Development Setup
 
 ### Requirements
 
-- PHP 8.2+ with the extensions required by Laravel and `ext-zip` (for DOCX generation)
-- Composer
-- Node.js and npm
-- SQLite (default) or another Laravel-supported database
+- PHP 8.2 or later.
+- Composer.
+- Node.js and npm.
+- A Laravel-supported database.
+- An Anthropic API key for the main AI functionality.
 
-### Local Setup
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/akpabilmichael/calmathics-ai.git
+```
+
+Navigate into the project directory:
+
+```bash
+cd calmathics-ai
+```
+
+Install PHP dependencies:
 
 ```bash
 composer install
-cp .env.example .env
-php artisan key:generate
+```
 
-# Create the local SQLite database (Windows: type nul > database\database.sqlite)
-touch database/database.sqlite
+Install frontend dependencies:
 
-# Add your own API keys to .env (never commit .env)
-# ANTHROPIC_API_KEY=...
-# OPENAI_API_KEY=...        # optional, voice notes only
-
-php artisan migrate
-php artisan db:seed --class=CurriculumSeeder
-php artisan storage:link
-
+```bash
 npm install
-npm run build
+```
 
+Create the environment file:
+
+```bash
+cp .env.example .env
+```
+
+Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+Configure the database connection and required API credentials in `.env`.
+
+Run database migrations:
+
+```bash
+php artisan migrate
+```
+
+Build the frontend assets:
+
+```bash
+npm run build
+```
+
+Start the local development server:
+
+```bash
 php artisan serve
 ```
 
-Open `http://localhost:8000`. For the Vite dev server, run `npm run dev` in a second terminal, or use `composer run dev` to run the server, queue listener, log viewer, and Vite together.
+Open the application at:
 
-Notes:
+```text
+http://127.0.0.1:8000
+```
 
-- `CurriculumSeeder` populates curriculum subjects, levels, strands, and contents used by game question generation. Without it, prompt-based game generation has no curriculum source.
-- Do not run the default `DatabaseSeeder` in production; it creates a demo user with a known test email.
-- The private workbook seeders (`WorkbookModuleOneSeeder`, `WorkbookClassBankSeeder`) import JSON question banks that are intentionally excluded from this repository. They skip safely with a warning when those private files are unavailable and are not run by default.
-- Populate `knowledge_documents` with approved teaching material separately before relying on tutor retrieval.
-- API keys, Paystack keys, Arkesel keys, and mail/database credentials must be supplied through `.env` or your hosting environment.
-
-See [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) for development commands, testing, and troubleshooting.
-
-### Environment Variables
-
-The main AI-related variables are documented in `.env.example`:
-
-| Variable | Purpose |
-|---|---|
-| `ANTHROPIC_API_KEY` | Required for tutor chat, photo questions, game generation, and TiME interpretation |
-| `ANTHROPIC_MODEL` | Anthropic model ID (default in this repository: `claude-sonnet-5`) |
-| `ANTHROPIC_BASE_URL` | Anthropic API base URL |
-| `ANTHROPIC_VERSION` | Anthropic API version header |
-| `ANTHROPIC_MAX_TOKENS` | Tutor reply token limit |
-| `ANTHROPIC_GENERATION_MAX_TOKENS` | Game generation token limit |
-| `ANTHROPIC_TIMEOUT` | Anthropic request timeout |
-| `OPENAI_API_KEY` | Optional; enables voice-note transcription |
-| `OPENAI_TRANSCRIPTION_MODEL` | Whisper model ID (default `whisper-1`) |
-| `OPENAI_BASE_URL` | Optional override for the OpenAI API base URL (config default) |
+**Note:** Some optional workbook and question-bank resources are not included in this public repository. Their corresponding seeders are designed to skip unavailable private data files.
 
 ## Testing
 
-Tests use Pest and the in-memory SQLite database configured in `phpunit.xml`. External AI calls are faked with `Http::fake()`, so no real API keys are required.
+The project includes automated tests for selected AI tutor, voice transcription and TiME interpretation functionality.
+
+Run the test suite using:
 
 ```bash
 php artisan test
-# or
-vendor/bin/pest
-
-# Run a single test file
-vendor/bin/pest tests/Feature/AiTutorAnthropicTest.php
 ```
 
-## Limitations
+Additional technical information is available in:
 
-- **AI accuracy:** Model output can be incorrect or incomplete. Sir Akpa is scoped to the 991ES Plus and is a study aid, not a replacement for teachers, textbooks, or examination rules.
-- **Knowledge retrieval:** Keyword search with SQL `LIKE` and heuristic scoring is not semantic search. Retrieval quality depends on the content, wording, and size of the private `knowledge_documents` table.
-- **Single-turn tutor requests:** The `/ai-tutor/ask` endpoint does not maintain conversation history; each question is sent independently.
-- **Provider configuration:** The tutor and game generation return clear errors or are disabled until `ANTHROPIC_API_KEY` is configured and the configured model ID is valid. Voice notes require `OPENAI_API_KEY`.
-- **Excluded content:** Proprietary textbooks, workbooks, workbook question banks, curriculum SQL exports, private reports, uploaded school/partner logos, and the approved knowledge base are not part of this repository.
-- **Third-party services:** Payments, SMS, email, Anthropic, and OpenAI integrations require the deployer's own accounts and credentials.
-- **Browser features:** Voice recording depends on browser `MediaRecorder` support. MathJax is loaded from a CDN.
-- **Security:** No application is immune to abuse. Review rate limits, authentication, phone verification, and provider spending limits before public deployment.
+- `docs/AI_ARCHITECTURE.md`
+- `docs/DEVELOPMENT.md`
 
-## Security
+## Educational Impact
 
-- Never commit `.env` or real credentials.
-- Local databases, logs, caches, sessions, private storage, and proprietary content are excluded through `.gitignore`.
-- If you discover a credential or security issue in this repository, contact CalMathics privately rather than opening a public issue.
+CalMathics is built around the belief that scientific calculators should be more than examination tools. Students should understand their functions and know how to apply them effectively in Mathematics.
 
-## Project Documentation
+Through the TiME programme, the initiative has engaged Mathematics teachers and schools in efforts to improve scientific calculator education and technology integration.
 
-- [`docs/AI_ARCHITECTURE.md`](docs/AI_ARCHITECTURE.md) — AI components, request flows, and data handling
-- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — development setup, commands, and repository hygiene
-- [`docs/time/IMPLEMENTATION.md`](docs/time/IMPLEMENTATION.md) — TiME assessment module reference
-- [`docs/peer-learning/`](docs/peer-learning/) — Peer Learning implementation notes
+CalMathics AI extends this work by providing students with AI-supported calculator learning, practical exercises and interactive challenges.
+
+By connecting educational research, teacher training, physical learning tools and AI, CalMathics aims to make scientific calculator education more accessible and effective.
+
+## Project Leadership
+
+**Founder and Developer: Michael Achumboro Akpabil**
+
+Michael is an Environmental Scientist, software developer, STEM educator and author interested in applying artificial intelligence and educational technology to practical learning challenges.
+
+CalMathics was developed through the work of the CalMathics team.
+
+## Live Demonstration
+
+Explore the complete CalMathics platform:
+
+**[https://www.calmathics.com/](https://www.calmathics.com/)**
+
+The website includes CalMathics AI, calculator learning games, the Mathematics toolkit, TiME programme information, learning resources and peer mentorship.
+
+Visitors interested in the AI project should navigate to the AI tutor and explore its scientific calculator education features.
 
 ## Copyright and Usage
 
