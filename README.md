@@ -20,6 +20,16 @@ It combines artificial intelligence, curriculum-specific learning resources and 
 
 CalMathics AI is part of the wider CalMathics educational technology ecosystem.
 
+## Platform Preview
+
+### CalMathics AI Tutor
+
+![CalMathics AI Tutor](docs/images/ai-tutor.png)
+
+### Interactive Calculator Games
+
+![CalMathics Calculator Games](docs/images/calculator-games.png)
+
 ## The Problem
 
 Scientific calculators are important tools in Mathematics education, particularly at the senior high school level. However, owning a scientific calculator does not necessarily mean a student knows how to use it effectively.
